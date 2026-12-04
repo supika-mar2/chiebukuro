@@ -3,7 +3,8 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "start": "node ./bin/www"
   },
   "dependencies": {
     "@prisma/adapter-pg": "6.19.3",

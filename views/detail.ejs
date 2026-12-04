@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <style>
+      .answer {
+        background-color: pink;
+      }
+    </style>
+  </head>
+  
+  <body>
+    <h1><%= question.title %></h1>
+    <p>投稿者名:<%= question.name %></p>
+    <p>カテゴリ:<%= {
+        class: "授業",
+        project: "課外活動",
+        other: "その他"
+    }[question.category] || question.category %></p>
+    <p><%= question.question %></p>
+
+    <hr>
+
+    <h2>回答一覧（<%= question.answers.length %>件）</h2>
+    <% question.answers.forEach(answer => { %>
+      <div class="answer">
+        <p>回答者名：<%= answer.name %></p>
+        <p><%= answer.answer %></p>
+        <form action="/answer/delete/<%= answer.id %>" method="post">
+          <button type="submit">削除</button>
+        </form>
+      </div>
+    <% }) %>
+
+    <% if (question.answers.length === 0) { %>
+      <p>まだ回答はありません。</p>
+    <% } %>
+    
+    <hr>
+
+    <h2>回答する</h2>
+    <form action="/answer/<%= question.id %>" method="post">
+      <label>回答者名：</label>
+      <input type="text" name="name" required>
+      <br>
+      <label>回答内容：</label>
+      <textarea name="answer" required></textarea>
+      <br>
+      <button type="submit">回答を投稿する</button>
+    </form>
+    <a href="/">トップに戻る</a>
+  </body>
+</html>

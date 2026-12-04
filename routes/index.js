@@ -11,9 +11,13 @@ const prisma = new PrismaClient();
 /* GET home page. */
 router.get("/", async function (req, res, next) {
   try {
-    const blog = await prisma.blog.findMany();
-    console.log(blog); // 確認
-    res.render("index", { blog: blog });
+    const questions = await prisma.question.findMany({
+      orderBy: {
+        createdAt:"desc"
+      }
+    });
+    console.log(questions); // 確認
+    res.render("index", { questions: questions });
   } catch (error) {
     console.error(error);
     res.status(500).send("Error fetching data");
@@ -25,17 +29,29 @@ router.post("/search", async function (req, res, next) {
     console.log("受信データ：", req.body); // 確認
 
     const searchWord = req.body.searchWord;
+    const categories = [req.body.category ?? []].flat();
+
     console.log("検索ワード:", searchWord); // 確認
 
-    const result = await prisma.blog.findMany({ where: {
-      OR: [{ title: { contains: searchWord }},
-           { article: { contains: searchWord }}],
-    },})
+    const result = await prisma.question.findMany({ 
+      where: {
+        OR: [{ title: { contains: searchWord }},
+           { question: { contains: searchWord }}
+        ],
+        ...(categories.length > 0 && {
+          category: { in: categories }
+        }),
+      },
+      orderBy: {
+        createdAt: "desc"
+      }
+    });
 
     console.log("検索結果:", result); // 確認
 
     res.render("search", { 
       searchWord: searchWord, 
+      categories: categories,
       result: result
     });
   } catch (error) {
@@ -47,19 +63,20 @@ router.post("/search", async function (req, res, next) {
 router.post("/", async function (req, res) {
   try {
     console.log(req.body); // 確認
-    const { title, date, article } = req.body;
+    const { title, name, question, category } = req.body;
 
-    await prisma.blog.create({
+    await prisma.question.create({
       data: {
         title: title,
-        date: new Date(date),
-        article: article,
+        name: name,
+        question: question,
+        category: category,
       }
     });
     res.redirect("/");
   } catch (error) {
     console.error(error);
-    res.status(500).send("Error creating article");
+    res.status(500).send("Error creating question");
   }
 });
 

@@ -1,3 +1,4 @@
+import "dotenv/config";
 
 const { defineConfig, env } = require("prisma/config");
 

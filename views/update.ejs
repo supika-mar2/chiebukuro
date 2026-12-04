@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <style>
+      textarea {
+        text-align: left;
+      }
+    </style>
+  </head>
+
+  <body>
+    <form action="/update/<%= question.id %>" method="post">
+       タイトル:<input 
+        type="text" 
+        name="title"
+        value="<%= question.title %>"><br />
+
+        質問内容:<textarea name="question"><%= question.question %></textarea>
+
+        <button type="submit">保存</button>
+        <a href="/">キャンセル</a>
+    </form>
+  </body>
+</html>

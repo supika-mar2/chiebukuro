@@ -11,14 +11,23 @@
 
   </head>
   <body>
-    <h1>キーワード検索結果「 <%= searchWord %>」</h1>
+    <h1>キーワード検索結果「<%= searchWord %>」</h1>
 
-    <% result.forEach(post => { %>
+    <% result.forEach(question => { %>
       <div class="article">
-        <h2><%= post.title %></h2>
-        <p>投稿日：<%= post.date.toISOString().slice(0, 10) %></p>
-        <p><%= post.article %></p>
+        <h2><%= question.title %></h2>
+        <p><%= question.name %></p>
+        <p><%= {
+           class: "授業",
+           project: "課外活動",
+           other: "その他"
+        }[question.category] || question.category %></p>
+        <p><%= question.question %></p>
       </div>
+      <form action="/delete/<%= question.id %>" method="post">
+          <button type="submit">削除</button>
+        </form>
+        <a href="/update/<%= question.id %>">編集</a>
     <% }) %>
     <a href="/">戻る</a>
   </body>
