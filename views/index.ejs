@@ -15,6 +15,17 @@
   </head>
   <body>
     <h1>授業質問・解決Q&Aサイト</h1>
+    <% if (userId) { %>
+      <p><%= username %> さん、こんにちは！</p>
+      <form action="/auth/logout" method="post">
+        <button type="submit">ログアウト</button>
+      </form>
+      <a href="/notification">通知一覧（未読：<%= unreadCount %>件）</a>
+    <% } else { %>
+      <a href="/auth/login">ログイン</a>
+      <a href="/auth/register">新規登録</a>
+    <% } %>
+    <br />
     <form action="/search" method="POST">
       キーワード検索:<input type="text" name="searchWord"/><br />
       カテゴリで絞り込み
@@ -30,14 +41,27 @@
         <input type="checkbox" name="category" value="other">
         その他
       </label>
+      <br />
+      <label>解決状態:</label>
+      <select name="resolved">
+        <option value="all">すべて</option>
+        <option value="false">未解決</option>
+        <option value="true">解決済み</option>
+      </select>
+
+      <label>並べ替え:</label>
+      <select name="sort">
+        <option value="new">新着順</option>
+        <option value="answers">回答件数の多い順</option>
+      </select>
  
       <button type="submit">検索</button>
     </form>
-
+    
+    <% if (userId) { %>
     <h1>質問を投稿</h1>
     <form action="/" method="POST">
       タイトル:<input type="text" name="title" required /><br />
-      投稿者名:<input type="text" name="name" required /><br />
       質問内容:<textarea name="question" required></textarea><br />
       カテゴリ:
       <label>
@@ -54,7 +78,11 @@
       </label>
       <button type="submit">投稿</button>
     </form>
-  
+    <% } else { %>
+      <p>質問を投稿するにはログインしてください。</p>
+      <a href="/auth/login">ログイン</a>
+    <% } %>
+
     <% questions.forEach(question => { %>
       <div class="question">
         <h2><%= question.title %></h2>
@@ -64,11 +92,17 @@
            project: "課外活動",
            other: "その他"
         }[question.category] || question.category %></p>
+        <p>解決状態:<%= question.resolved ? "解決済み" : "未解決" %></p>
         <p><%= question.question %></p>
-        <form action="/delete/<%= question.id %>" method="post">
-          <button type="submit">削除</button>
-        </form>
-        <a href="/update/<%= question.id %>">編集</a>
+        
+        <% if (userId && question.userId === userId) { %>
+          <form action="/delete/<%= question.id %>" method="post">
+            <button type="submit">削除</button>
+          </form>
+          <a href="/update/<%= question.id %>">編集</a>
+        <% } %>
+
+
         <a href="/detail/<%= question.id %>">詳細ページへ</a>
       </div>
     <% }) %>

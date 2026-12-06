@@ -16,6 +16,16 @@
         project: "課外活動",
         other: "その他"
     }[question.category] || question.category %></p>
+    <p>解決状態:<%= question.resolved ? "解決済み" : "未解決" %></p>
+
+    <% if (userId && question.userId === userId) { %>
+      <form action="/detail/status/<%= question.id %>" method="post">
+        <button type="submit">
+          <%= question.resolved ? "未解決に戻す" : "解決済みにする" %>
+        </button>
+      </form>
+    <% } %>
+
     <p><%= question.question %></p>
 
     <hr>
@@ -23,11 +33,41 @@
     <h2>回答一覧（<%= question.answers.length %>件）</h2>
     <% question.answers.forEach(answer => { %>
       <div class="answer">
+        <% if (question.bestAnswerId === answer.id) { %>
+          <p style="color: green; font-weight: bold;">
+            ★ ベストアンサー
+          </p>
+        <% } %>
         <p>回答者名：<%= answer.name %></p>
         <p><%= answer.answer %></p>
-        <form action="/answer/delete/<%= answer.id %>" method="post">
-          <button type="submit">削除</button>
-        </form>
+
+        <% const liked = answer.likes.some(
+          like => like.userId === userId
+        ); %>
+
+        <% if (userId) { %>
+          <form action="/answer/like/<%= answer.id %>" method="post">
+            <button type="submit">
+              <%= liked ? "いいね済み" : "いいね" %>
+              （<%= answer.likes.length %>）
+            </button>
+          </form>
+        <% } else { %>
+          <p>いいね：<%= answer.likes.length %>件</p>
+        <% } %>
+
+        <% if (userId && question.userId === userId
+              && question.bestAnswerId !== answer.id) { %>
+          <form action="/detail/<%= question.id %>/best-answer/<%= answer.id %>" method="post">
+            <button type="submit">ベストアンサーに選ぶ</button>
+          </form>
+        <% } %>
+
+        <% if (userId && answer.userId === userId) { %>
+          <form action="/answer/delete/<%= answer.id %>" method="post">
+            <button type="submit">削除</button>
+          </form>
+        <% } %>
       </div>
     <% }) %>
 
@@ -38,15 +78,21 @@
     <hr>
 
     <h2>回答する</h2>
-    <form action="/answer/<%= question.id %>" method="post">
-      <label>回答者名：</label>
-      <input type="text" name="name" required>
-      <br>
-      <label>回答内容：</label>
-      <textarea name="answer" required></textarea>
-      <br>
-      <button type="submit">回答を投稿する</button>
-    </form>
+
+    <% if (userId) { %>
+
+      <form action="/answer/<%= question.id %>" method="post">
+        <p>回答者：<%= username %></p>
+        <label>回答内容：</label>
+        <textarea name="answer" required></textarea>
+        <br>
+        <button type="submit">回答を投稿する</button>
+      </form>
+
+    <% } else { %>
+      <p>回答するにはログインしてください。</p>
+      <a href="/auth/login">ログイン</a>
+    <% } %>   
     <a href="/">トップに戻る</a>
   </body>
 </html>

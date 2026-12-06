@@ -21,6 +21,14 @@ model Question {
   category String
   createdAt DateTime @default(now())
   answers Answer[]
+  resolved Boolean @default(false)
+
+  userId Int?
+  user User? @relation(fields: [userId], references: [id])
+
+  bestAnswerId Int? @unique
+  bestAnswer   Answer? @relation("BestAnswer", fields: [bestAnswerId], references: [id], onDelete: SetNull)
+  notifications Notification[]
 }
 
 model Answer {
@@ -29,4 +37,47 @@ model Answer {
   answer String
   questionId Int
   question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  userId Int?
+  user User? @relation(fields: [userId], references: [id])
+
+  bestFor Question? @relation("BestAnswer")
+  likes Like[]
 } 
+
+model User {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  password  String
+  createdAt DateTime @default(now())
+
+  questions Question[]
+  answers Answer[]
+  likes Like[]
+  notifications Notification[]
+}
+
+model Like {
+  id       Int @id @default(autoincrement())
+
+  userId   Int
+  user     User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  answerId Int
+  answer   Answer @relation(fields: [answerId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, answerId])
+}
+
+model Notification {
+  id         Int      @id @default(autoincrement())
+  message    String
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  questionId Int
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+}

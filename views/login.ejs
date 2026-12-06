@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>ログイン</title>
+  </head>
+  <body>
+    <h1>ログイン</h1>
+
+    <form action="/auth/login" method="post">
+      <label>ユーザー名：</label>
+      <input type="text" name="username" required>
+      <br>
+
+      <label>パスワード：</label>
+      <input type="password" name="password" required>
+      <br>
+
+      <button type="submit">ログイン</button>
+    </form>
+
+    <a href="/auth/register">新規登録</a>
+    <a href="/">トップに戻る</a>
+  </body>
+</html>

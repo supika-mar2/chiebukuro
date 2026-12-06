@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    .notification {
+      padding: 15px;
+      margin-bottom: 10px;
+      border: 1px solid gray;
+    }
+
+    .unread {
+      background-color: lightblue;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>通知一覧</h1>
+
+  <% notifications.forEach(notification => { %>
+
+    <div class="notification <%= notification.isRead ? '' : 'unread' %>">
+
+      <p><%= notification.isRead ? "既読" : "未読" %></p>
+
+      <p><%= notification.message %></p>
+
+      <p>質問：<%= notification.question.title %></p>
+
+      <p><%= notification.createdAt.toLocaleString("ja-JP", {
+        timeZone: "Asia/Tokyo"
+      }) %></p>
+
+      <form action="/notification/read/<%= notification.id %>" method="post">
+        <button type="submit">質問を見る</button>
+      </form>
+    </div>
+
+  <% }) %>
+
+  <% if (notifications.length === 0) { %>
+    <p>通知はありません。</p>
+  <% } %>
+
+  <a href="/">トップに戻る</a>
+
+</body>
+</html>

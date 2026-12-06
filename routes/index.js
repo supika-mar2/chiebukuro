@@ -16,8 +16,21 @@ router.get("/", async function (req, res, next) {
         createdAt:"desc"
       }
     });
-    console.log(questions); // 確認
-    res.render("index", { questions: questions });
+
+    let unreadCount = 0;
+
+    if (req.session.userId) {
+      unreadCount = await prisma.notification.count({
+      where: {
+        userId: req.session.userId,
+        isRead: false
+      }
+    });
+  }
+    res.render("index", {
+      questions: questions,
+      unreadCount: unreadCount
+    });
   } catch (error) {
     console.error(error);
     res.status(500).send("Error fetching data");
@@ -30,7 +43,9 @@ router.post("/search", async function (req, res, next) {
 
     const searchWord = req.body.searchWord;
     const categories = [req.body.category ?? []].flat();
-
+    const resolved = req.body.resolved;
+    const sort = req.body.sort;
+    
     console.log("検索ワード:", searchWord); // 確認
 
     const result = await prisma.question.findMany({ 
@@ -41,9 +56,21 @@ router.post("/search", async function (req, res, next) {
         ...(categories.length > 0 && {
           category: { in: categories }
         }),
+        ...(resolved === "true" && {
+          resolved: true
+        }),
+        ...(resolved === "false" && {
+          resolved: false
+        })
       },
-      orderBy: {
-        createdAt: "desc"
+      orderBy: sort === "answers" 
+      ? { answers: { _count: "desc" }}
+      : { createdAt: "desc" },
+
+      include: {
+        _count: {
+          select: { answers: true }
+        }
       }
     });
 
@@ -62,15 +89,18 @@ router.post("/search", async function (req, res, next) {
 
 router.post("/", async function (req, res) {
   try {
-    console.log(req.body); // 確認
+    if (!req.session.userId) {
+      return res.redirect("/auth/login");
+    }
     const { title, name, question, category } = req.body;
 
     await prisma.question.create({
       data: {
         title: title,
-        name: name,
+        name: req.session.username,
         question: question,
         category: category,
+        userId: req.session.userId
       }
     });
     res.redirect("/");

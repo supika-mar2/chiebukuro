@@ -22,13 +22,17 @@
            project: "課外活動",
            other: "その他"
         }[question.category] || question.category %></p>
+        <p>回答件数：<%= question._count.answers %>件</p>
+        <p>解決状態：<%= question.resolved ? "解決済み" : "未解決" %></p>
         <p><%= question.question %></p>
       </div>
-      <form action="/delete/<%= question.id %>" method="post">
-          <button type="submit">削除</button>
-        </form>
-        <a href="/update/<%= question.id %>">編集</a>
-    <% }) %>
+        <% if (userId && question.userId === userId) { %>
+          <form action="/delete/<%= question.id %>" method="post">
+            <button type="submit">削除</button>
+          </form>
+          <a href="/update/<%= question.id %>">編集</a>
+        <% } %>
+      <% }) %>
     <a href="/">戻る</a>
   </body>
 </html>
